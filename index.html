@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>S/R Traders Offer</title>
+<meta name="claude:search" content="S/R Traders offer page for sofa raw material. A visit stamp card: a customer scans on each shop visit and gets a rupee coupon on the fifth.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);color-scheme:dark}
+body{margin:0;background:#171511;color:#efe8da;font:18px/1.5 system-ui,sans-serif;text-align:center}
+main{max-width:420px;margin:auto;padding:28px 18px}
+h1{margin:0;font:700 40px Georgia,serif;color:#d4af62}
+#boxes{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:22px 0}
+#boxes button{grid-column:span 2;aspect-ratio:1;border:2px dashed #b8924a;border-radius:14px;background:#24201a;color:#d4af62;font:700 24px system-ui;cursor:pointer}
+#boxes button:nth-child(4){grid-column:2/span 2}
+#boxes button:disabled{opacity:.35;cursor:default}
+#boxes button.won{opacity:1;background:#d4af62;color:#171511;border-style:solid}
+a{display:block;margin:12px 0;padding:14px;border-radius:12px;background:#1f8f4e;color:#fff;text-decoration:none;font-weight:600}
+#ig{background:#b0316e}
+#used{padding:12px;width:100%;border-radius:12px;font:600 16px system-ui}
+#pay,#add{width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border-radius:12px;border:1px solid #b8924a;font:600 18px system-ui}
+#add{background:#d4af62;color:#171511}
+#list{white-space:pre-line}
+#msg{min-height:54px}
+small{color:#b7ad9a}
+</style>
+</head>
+<body>
+<main>
+<h1>S/R Traders</h1>
+<div>Sofa raw material</div>
+<p id="msg"></p>
+<div id="boxes"></div>
+<label for="pay">Aaj ki payment (₹)</label>
+<input id="pay" type="number" inputmode="numeric" min="1">
+<button id="add">Payment save karein</button>
+<p id="list"></p>
+<button id="used" hidden>Coupon use ho gaya (sirf dukaandaar)</button>
+<a id="wa" target="_blank" rel="noopener" href="https://wa.me/917982386740">WhatsApp par message karein</a>
+<a target="_blank" rel="noopener" href="https://wa.me/c/917982386740">WhatsApp catalogue dekhein</a>
+<a id="ig" target="_blank" rel="noopener" hidden>Instagram par follow karein</a>
+<small>Har scan ek visit hai. 5 visit par coupon.</small>
+<dialog id="pop" style="border:3px dashed #d4af62;border-radius:18px;background:#24201a;color:#efe8da;text-align:center;padding:24px;max-width:300px">
+<div style="font-size:48px">🎁</div>
+<p id="poptext" style="white-space:pre-line;font:600 22px system-ui"></p>
+<form method="dialog"><button style="padding:12px 32px;border:0;border-radius:12px;background:#d4af62;color:#171511;font:600 18px system-ui">Theek hai</button></form>
+</dialog>
+</main>
+<script>
+const INSTAGRAM="hard.ware001";
+const AMOUNTS=[20,30,50,70,100];
+const box=document.getElementById("boxes"),msg=document.getElementById("msg"),wa=document.getElementById("wa"),used=document.getElementById("used");
+let c={n:0,day:"",amt:0};
+try{c=JSON.parse(localStorage.getItem("sr-visits"))||c}catch(e){}
+function save(){try{localStorage.setItem("sr-visits",JSON.stringify(c))}catch(e){}}
+c.pay=c.pay||[];
+let note="";
+if(c.n<5){
+  c.n++;note="Aapka visit jud gaya ✅";
+  if(c.n===5)c.amt=AMOUNTS[Math.floor(Math.random()*AMOUNTS.length)];
+  save();
+}
+const inp=document.getElementById("pay"),add=document.getElementById("add");
+add.onclick=()=>{
+  const v=Number(inp.value);
+  if(!(v>0)){inp.focus();return}
+  c.pay[c.n-1]=v;save();inp.value="";draw();
+};
+function draw(){
+  box.textContent="";
+  for(let i=0;i<5;i++){
+    const b=document.createElement("button");b.disabled=i>=c.n;
+    b.className=i<c.n?"won":"";b.textContent=i<c.n?"✓":i===4?"🎁":i+1;box.appendChild(b);
+  }
+  if(c.n===5){
+    msg.textContent="Badhai ho! 🎉 Aapka ₹"+c.amt+" ka coupon";
+    wa.href="https://wa.me/917982386740?text="+encodeURIComponent("Namaste, 5 visit poore hue. Mera ₹"+c.amt+" ka coupon hai.");
+  }else msg.textContent=note+" "+c.n+"/5 visit. "+(5-c.n)+" aur baaki.";
+  used.hidden=c.n<5;
+  let total=0,rows=[];
+  for(let i=0;i<c.n;i++){const v=c.pay[i]||0;total+=v;rows.push("Visit "+(i+1)+": "+(v?"₹"+v:"payment nahi likhi"))}
+  document.getElementById("list").textContent=rows.join("\n")+"\nTotal payment: ₹"+total;
+  if(c.n===5){
+    const pop=document.getElementById("pop");
+    document.getElementById("poptext").textContent="Badhai ho!\nAapka coupon: ₹"+c.amt+"\nTotal payment: ₹"+total;
+    if(!pop.open)pop.showModal();
+  }
+  if(c.n===5)wa.href="https://wa.me/917982386740?text="+encodeURIComponent("Namaste, 5 visit poore hue. Total payment ₹"+total+". Mera ₹"+c.amt+" ka coupon hai.");
+}
+let sure=false;
+used.onclick=()=>{
+  if(!sure){sure=true;used.textContent="Pakka? Dobara dabayein";return}
+  c={n:0,amt:0,pay:[]};save();note="Coupon use ho gaya.";sure=false;used.hidden=true;wa.href="https://wa.me/917982386740";draw();
+};
+draw();
+if(INSTAGRAM){const a=document.getElementById("ig");a.href="https://instagram.com/"+INSTAGRAM;a.hidden=false}
+</script>
+</body>
+</html>
